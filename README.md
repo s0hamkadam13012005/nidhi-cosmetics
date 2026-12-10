@@ -34,3 +34,11 @@ To regenerate assets, extract the supplied archive locally to `source-assets/ful
 ## Search and opening experience
 
 The build produces 138 static pages, including all product and category pages, with metadata, canonical URLs, structured data and a sitemap. See docs/SEO.md for Search Console and final-domain setup. The homepage has a brief, skippable brand reveal with reduced-motion support.
+
+## Enquiries, WhatsApp and prices
+
+- Contact details, the Web3Forms key and the price sheet ID live in `src/site-config.mjs`.
+- Enquiry form: sends an email to the business through Web3Forms once `WEB3FORMS_KEY` is set. Without a key it falls back to "send on WhatsApp / by email".
+- WhatsApp: floating chat button, product and sample-list buttons, all pre-filled with product names.
+- Prices: fill the Price (₹) column of the Google Sheet. `npm run build` reads it into `src/data/prices.json`; empty prices show "Price on enquiry". Every deploy reads the sheet: use Actions → Deploy website → Run workflow to publish new prices.
+- Domain: set `SITE_URL` (default in `scripts/build-site.mjs`) to the final domain (canonical URLs, sitemap and robots follow it).
