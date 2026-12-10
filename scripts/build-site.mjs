@@ -7,8 +7,8 @@ import React from 'react';
 import {renderToString} from 'react-dom/server';
 import {CONTACT,GOOGLE_SITE_VERIFICATION,GA_MEASUREMENT_ID,WEB3FORMS_KEY,waLink,withPrices,formatPrice,installWhatsAppAlerts} from '../src/site-config.mjs';
 const waAlertScript=WEB3FORMS_KEY?`<script>(${installWhatsAppAlerts.toString()})(${JSON.stringify(WEB3FORMS_KEY)},${JSON.stringify(CONTACT.whatsappDisplay)})</script>`:'';
-// Public address of the site. Set SITE_URL (e.g. https://nidhicosmetic.com/) when the domain moves; the base path follows it.
-const site=(process.env.SITE_URL||'https://s0hamkadam13012005.github.io/nidhi-cosmetics/').replace(/\/?$/,'/');
+// Public address of the site: SITE_URL, else Vercel's production domain, else GitHub Pages. The base path follows it.
+const site=(process.env.SITE_URL||(process.env.VERCEL_PROJECT_PRODUCTION_URL&&'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL)||'https://s0hamkadam13012005.github.io/nidhi-cosmetics/').replace(/\/?$/,'/');
 const baseArg=process.argv.find(a=>a.startsWith('--base='));
 const base=baseArg?baseArg.slice(7):new URL(site).pathname;
 const prices=JSON.parse(await fs.readFile('src/data/prices.json','utf8'));
