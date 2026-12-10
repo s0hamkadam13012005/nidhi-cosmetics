@@ -19,3 +19,18 @@ export const waLink=text=>`https://wa.me/${CONTACT.whatsapp}${text?`?text=${enco
 export const formatPrice=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 export function priceLabel(p){return p.price?formatPrice(p.price)+(p.priceNote?' · '+p.priceNote:''):'Price on enquiry'}
 export const withPrices=(products,prices)=>products.map(p=>prices[p.id]?{...p,price:prices[p.id].price,priceNote:prices[p.id].note||''}:p);
+// Emails the business when a visitor taps any WhatsApp link (once per message per visit).
+// Self-contained so build-site.mjs can inline it on the static product pages.
+export function installWhatsAppAlerts(key,number){
+ if(!key||typeof document==='undefined'||window.__waAlerts)return;window.__waAlerts=1;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a||a.hasAttribute('data-no-alert'))return;
+  let text='';try{text=new URL(a.href).searchParams.get('text')||''}catch{}
+  const topic=text||'General chat';
+  try{const k='wa-alert:'+topic;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch{}
+  const f=new FormData();f.append('access_key',key);f.append('subject','WhatsApp enquiry started on website');f.append('from_name','Nidhi Cosmetics website');
+  f.append('whatsapp_message',topic.slice(0,1500));f.append('page',location.href);
+  f.append('note','A visitor tapped a WhatsApp button on the website. Their message and phone number arrive on WhatsApp '+number+'.');
+  try{fetch('https://api.web3forms.com/submit',{method:'POST',body:f,keepalive:true}).catch(()=>{})}catch{}
+ },true);
+}
